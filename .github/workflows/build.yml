@@ -15,11 +15,12 @@ jobs:
           git clone $GH/sonicretro/s2disasm.git s2
           git clone $GH/sonicretro/skdisasm.git s3k
           
-      - run: python3 port_all.py
+      - run: |
+          chmod +x base/build_tools/Linux-x86_64/* s2/build_tools/Linux-x86_64/* s3k/build_tools/Linux-x86_64/* 2>/dev/null || true
+          python3 port_all.py
           
       - run: |
           cd base
-          ls -la
           make build LUA=lua5.3 || lua5.3 build.lua
           mv *.bin Sonic_S1_Mix.bin
           
