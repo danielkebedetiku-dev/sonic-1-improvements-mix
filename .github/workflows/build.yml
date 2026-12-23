@@ -1,0 +1,29 @@
+name: Build Sonic 1 Improvements Mix
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y lua5.3 python3 make
+      
+      - run: |
+          GH="https://github.com"
+          git clone $GH/oranguthang/s1_improvements.git base
+          git clone $GH/sonicretro/s2disasm.git s2
+          git clone $GH/sonicretro/skdisasm.git s3k
+          
+      - run: python3 port_all.py
+          
+      - run: |
+          cd base
+          ls -la
+          make build LUA=lua5.3 || lua5.3 build.lua
+          mv *.bin Sonic_S1_Mix.bin
+          
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonic-s1-mix-rom
+          path: base/Sonic_S1_Mix.bin
